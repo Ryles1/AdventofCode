@@ -1,4 +1,5 @@
 from pathlib import Path
+from itertools import permutations
 
 TREE = '#'
 
@@ -34,10 +35,28 @@ def part1(tree_rows, trees):
                 lower_left = (tree_locn[0] + distance, tree_locn[1])
                 lower_right = (next_tree[0] + distance, next_tree[1])
                 squares_count += 1 if (lower_left in trees and lower_right in trees) else 0
-        
-
     return squares_count
 
+
+def part2(trees):
+    squares_count = 0
+    tree_pairs = permutations(trees, 2)
+    for pair in tree_pairs:
+        cornerA = pair[0]
+        cornerB = pair[1]
+        dr = cornerB[0] - cornerA[0]
+        dc = cornerB[1] - cornerA[1]
+        distance_vector = (dr, dc)
+        rotated_vector = (-dc, dr)
+        cornerC = (cornerB[0] + rotated_vector[0], cornerB[1] + rotated_vector[1])
+        cornerD = (cornerA[0] + rotated_vector[0], cornerA[1] + rotated_vector[1])
+
+        squares_count += 1 if (cornerC in trees and cornerD in trees) else 0
+    
+    squares_count /= 4  # we checked each possible tree, so real squares will be counted 4 times
+
+    return squares_count
+        
 
 if __name__ == "__main__":
     filename = './2026/input/day3.txt'
@@ -52,5 +71,6 @@ if __name__ == "__main__":
 
     print("Part 1:", part1(tree_rows, trees))
 
+    trees = set(trees.keys())
 
-    #print("Part 2:", part2(map))
+    print("Part 2:", part2(trees))
